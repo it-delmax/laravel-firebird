@@ -76,7 +76,7 @@ class Blueprint extends BaseBlueprint
 
     /**
      * Add the commands that are implied by the blueprint.
-     * Laravel 12+: grammar je dostupan kao $this->grammar (postavlja ga bazni konstruktor).
+     * Laravel 12+: the grammar is available as $this->grammar (the base constructor sets it).
      *
      * @return void
      */
