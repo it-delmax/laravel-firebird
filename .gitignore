@@ -2,4 +2,5 @@
 .DS_Store
 .*.sw?
 .idea
-/nbproject/composer.lock
+/nbproject
+/composer.lock
