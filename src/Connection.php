@@ -73,8 +73,8 @@ class Connection extends \Illuminate\Database\Connection
   protected function getEngineVersion()
   {
     if (!$this->engine_version) {
-      // 'engine_version' je izvorni ključ paketa; 'version' je ključ koji koriste
-      // aplikacione konfiguracije (config/database.php). Bez njih ide upit na server.
+      // 'engine_version' is the package's original key; 'version' is the key our application
+      // configs use (config/database.php). Without either, the server is asked.
       $this->engine_version = $this->config['engine_version'] ?? $this->config['version'] ?? null;
     }
     if (!$this->engine_version) {
@@ -151,7 +151,7 @@ class Connection extends \Illuminate\Database\Connection
    */
   protected function getDefaultSchemaGrammar()
   {
-    // Laravel 12+: Grammar prima Connection u konstruktoru (prefiks tabele ide preko konekcije).
+    // Laravel 12+: the grammar takes the connection in its constructor (the table prefix comes from the connection).
     return new SchemaGrammar($this);
   }
 
@@ -213,8 +213,8 @@ class Connection extends \Illuminate\Database\Connection
    */
   public function beginTransaction()
   {
-    // getPdo(), ne $this->pdo: Laravel otvara konekciju lenjo i dok prvi upit ne ode
-    // $this->pdo je Closure (transakcija kao prva operacija u zahtevu).
+    // getPdo(), not $this->pdo: Laravel opens the connection lazily, so until the first query runs
+    // $this->pdo is a Closure (when a transaction is the first operation in a request).
     if ($this->transactions == 0 && $this->getPdo()->getAttribute(PDO::ATTR_AUTOCOMMIT) == 1) {
       $this->getPdo()->setAttribute(PDO::ATTR_AUTOCOMMIT, 0);
     }
