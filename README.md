@@ -116,6 +116,14 @@ This runs `EXECUTE PROCEDURE "RECALCULATE_STOCK" (?, ?)` with bound values. For 
 $rows = DB::connection('firebird')->select('SELECT * FROM STOCK_BY_WAREHOUSE(?)', [$articleId]);
 ```
 
+### Stored functions
+
+```php
+$price = DB::connection('firebird')->executeFunction('CALC_PRICE', [$articleId, $customerId]);
+```
+
+This runs `SELECT "CALC_PRICE"(?, ?) AS VAL FROM RDB$DATABASE` and returns the value.
+
 ### Next value of a sequence
 
 ```php
@@ -123,7 +131,18 @@ $query = DB::connection('firebird')->query();
 
 $next = $query->nextSequenceValue('GEN_CUSTOMERS_ID');      // NEXT VALUE FOR GEN_CUSTOMERS_ID
 $next = $query->nextSequenceValue('GEN_CUSTOMERS_ID', 10);  // GEN_ID(GEN_CUSTOMERS_ID, 10)
+
+// Without a name: the sequence a migration created for the table, here SEQ_USERS
+$next = DB::connection('firebird')->table('users')->nextSequenceValue();
 ```
+
+### Context variables
+
+```php
+$version = DB::connection('firebird')->query()->getContextValue('SYSTEM', 'ENGINE_VERSION');
+```
+
+This reads `RDB$GET_CONTEXT`, for example the engine version or a `USER_SESSION` variable.
 
 ## Migrations and the schema builder
 

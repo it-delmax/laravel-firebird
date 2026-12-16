@@ -52,7 +52,9 @@ class Firebird25Grammar extends Grammar
   }
 
   /**
-   * Compile SQL statement for get context variable value
+   * Compile SQL statement for get context variable value.
+   *
+   * The namespace and name are bound as parameters, in that order.
    *
    * @param \Illuminate\Database\Query\Builder $query
    * @param string $namespace
@@ -61,7 +63,7 @@ class Firebird25Grammar extends Grammar
    */
   public function compileGetContext(Builder $query, $namespace, $name)
   {
-    return "SELECT RDB\$GET_CONTEXT('{$namespace}', '{$name}' AS VAL FROM RDB\$DATABASE";
+    return "SELECT RDB\$GET_CONTEXT(?, ?) AS VAL FROM RDB\$DATABASE";
   }
 
   /**
@@ -76,7 +78,7 @@ class Firebird25Grammar extends Grammar
   {
     $function = $this->wrap($function);
 
-    return "SELECT  {$function} (" . $this->parameterize($values ?? []) . ") AS VAL FROM RDB\$DATABASE";
+    return "SELECT {$function}(" . $this->parameterize($values ?? []) . ") AS VAL FROM RDB\$DATABASE";
   }
 
   /**
@@ -91,7 +93,7 @@ class Firebird25Grammar extends Grammar
   {
     $procedure = $this->wrap($procedure);
 
-    // ranije {$$procedure} (promenljiva promenljiva) - bug, uvek bi pukao
+    // This used to read {$$procedure} (a variable variable), which always failed.
     return "EXECUTE PROCEDURE {$procedure} (" . $this->parameterize($values ?? []) . ')';
   }
 
@@ -156,12 +158,31 @@ class Firebird25Grammar extends Grammar
   public function compileNextSequenceValue(Builder $query, $sequence = null, $increment = null)
   {
     if (!$sequence) {
-      $sequence = $this->wrap(substr('seq_' . $query->from, 0, 31));
+      $sequence = $this->defaultSequenceName($query);
     }
     if ($increment) {
-      return "SELECT GEN_ID({$sequence}, {$increment}) AS ID FROM RDB\$DATABASE";
+      return "SELECT GEN_ID({$sequence}, " . (int)$increment . ") AS ID FROM RDB\$DATABASE";
     }
     return "SELECT NEXT VALUE FOR {$sequence} AS ID FROM RDB\$DATABASE";
+  }
+
+  /**
+   * Name of the sequence the schema grammar creates for an auto-increment column of the
+   * query's table: SEQ_<TABLE>, unquoted and cut to 31 characters.
+   *
+   * @param \Illuminate\Database\Query\Builder $query
+   * @return string
+   */
+  protected function defaultSequenceName(Builder $query)
+  {
+    if (!is_string($query->from) || $query->from === '') {
+      throw new \InvalidArgumentException('Pass a sequence name, or call nextSequenceValue() on a query with a table.');
+    }
+
+    // Drop a table alias ("orders as o").
+    $table = preg_split('/\s+as\s+/i', trim($query->from))[0];
+
+    return strtoupper(substr('SEQ_' . $table, 0, 31));
   }
 
   /**

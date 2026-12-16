@@ -18,7 +18,7 @@ class Builder extends BaseBuilder
     {
         $sql = $this->grammar->compileGetContext($this, $namespace, $name);
 
-        return $this->processor->processGetContextValue($this, $sql);
+        return $this->processor->processGetContextValue($this, $sql, [$namespace, $name]);
     }
 
     /**
@@ -68,9 +68,11 @@ class Builder extends BaseBuilder
             $values = [];
         }
 
-        $sql = $this->grammar->compileExecProcedure($this, $function, $values);
+        $bindings = array_values($values);
 
-        return $this->processor->processExecuteFunction($this, $sql, $values);
+        $sql = $this->grammar->compileExecFunction($this, $function, $values);
+
+        return $this->processor->processExecuteFunction($this, $sql, $this->cleanBindings($bindings));
     }
 
 }

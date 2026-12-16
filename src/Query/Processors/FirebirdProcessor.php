@@ -53,13 +53,14 @@ class FirebirdProcessor extends Processor
    *
    * @param \Illuminate\Database\Query\Builder $query
    * @param string $sql
-   * @return int
+   * @param array $bindings namespace and name of the variable
+   * @return mixed
    */
-  public function processGetContextValue(Builder $query, $sql)
+  public function processGetContextValue(Builder $query, $sql, array $bindings = [])
   {
-    $result = $query->getConnection()->selectOne($sql);
+    $result = $query->getConnection()->selectOne($sql, $bindings);
 
-    return $result['VAL'];
+    return $this->column($result, 'VAL');
   }
 
   /**
@@ -75,7 +76,20 @@ class FirebirdProcessor extends Processor
   {
     $result = $query->getConnection()->selectOne($sql, $values);
 
-    return $result['VAL'];
+    return $this->column($result, 'VAL');
+  }
+
+  /**
+   * Read one column of a result row. Laravel returns rows as objects, so the row
+   * cannot be indexed like an array directly.
+   *
+   * @param object|array|null $row
+   * @param string $column
+   * @return mixed
+   */
+  protected function column($row, $column)
+  {
+    return ((array)$row)[$column] ?? null;
   }
 
   /**
