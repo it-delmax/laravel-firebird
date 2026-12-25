@@ -213,6 +213,10 @@ class Connection extends \Illuminate\Database\Connection
    */
   public function beginTransaction()
   {
+    // After disconnect() (Octane does it at the end of every request) getPdo() returns null, and
+    // Laravel reconnects only inside parent::beginTransaction(), too late for the check below.
+    $this->reconnectIfMissingConnection();
+
     // getPdo(), not $this->pdo: Laravel opens the connection lazily, so until the first query runs
     // $this->pdo is a Closure (when a transaction is the first operation in a request).
     if ($this->transactions == 0 && $this->getPdo()->getAttribute(PDO::ATTR_AUTOCOMMIT) == 1) {
